@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <OdaRoot>E:\lib\ODA-27.2</OdaRoot>
+    <OdaManagedRoot>$(OdaRoot)\managed</OdaManagedRoot>
+    <OdaRuntimeRoot>$(OdaRoot)\runtime\vc17_amd64dll</OdaRuntimeRoot>
+    <SampleRoot>E:\lib\ODA-27.2\sdk\Drawings.NET_vc17_amd64dll_27.2\Swig\SwigODAExamples\Drawings\CSharp\OdaSDK_First_Net_App</SampleRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="OdSwig_TD_RootIntegrated_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_TD_RootIntegrated_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_TD_DbCoreIntegrated_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_TD_DbCoreIntegrated_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdDrawingsExamplesLib_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdDrawingsExamplesLib_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdKernelExamplesLib_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdKernelExamplesLib_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_TD_PdfExport_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_TD_PdfExport_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(SampleRoot)\Sources\Program.cs" Link="Program.cs" />
+    <Compile Include="$(SampleRoot)\Sources\Form1.cs" Link="Form1.cs" />
+    <Compile Include="$(SampleRoot)\Sources\Form1.Designer.cs" Link="Form1.Designer.cs">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="$(SampleRoot)\Sources\HostAppServices.cs" Link="HostAppServices.cs" />
+    <Compile Include="$(SampleRoot)\Sources\OdaRenderingPanel.cs" Link="OdaRenderingPanel.cs" />
+    <Compile Include="$(SampleRoot)\Sources\OdaRenderingPanel.Designer.cs" Link="OdaRenderingPanel.Designer.cs">
+      <DependentUpon>OdaRenderingPanel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="$(SampleRoot)\Sources\SystemServices.cs" Link="SystemServices.cs" />
+    <Compile Include="Form1.PdfExport.partial.cs" />
+    <Compile Include="$(SampleRoot)\NetFramework\Properties\AssemblyInfo.cs" Link="Properties\AssemblyInfo.cs" />
+    <Compile Include="C:\Users\mcheng\Downloads\OdActivationInfo.cs" Link="OdActivationInfo.cs" Condition="Exists('C:\Users\mcheng\Downloads\OdActivationInfo.cs')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(SampleRoot)\Sources\Form1.resx" Link="Form1.resx">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="$(SampleRoot)\Sources\OdaRenderingPanel.resx" Link="OdaRenderingPanel.resx">
+      <DependentUpon>OdaRenderingPanel.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.dll" />
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.tx" />
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.json" />
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.manifest" />
+    <OdaRuntimeModules Include="$(OdaRoot)\sdk\Kernel_vc17_amd64dll_*\exe\vc17_amd64dll\*.txv" />
+    <OdaRuntimeModules Include="$(OdaRoot)\sdk\Kernel_vc17_amd64dll_*\exe\vc17_amd64dll\*.txr" />
+  </ItemGroup>
+
+  <Target Name="CopyOdaRuntime" AfterTargets="Build" Condition="'$(OutDir)' != '' and Exists('$(OdaRuntimeRoot)')">
+    <Copy SourceFiles="@(OdaRuntimeModules)"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true"
+          OverwriteReadOnlyFiles="true"
+          Retries="2"
+          RetryDelayMilliseconds="100" />
+  </Target>
+</Project>

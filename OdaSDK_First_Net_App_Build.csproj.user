@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup />
+  <ItemGroup>
+    <Compile Update="E:\lib\ODA-27.2\sdk\Drawings.NET_vc17_amd64dll_27.2\Swig\SwigODAExamples\Drawings\CSharp\OdaSDK_First_Net_App\Sources\Form1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="E:\lib\ODA-27.2\sdk\Drawings.NET_vc17_amd64dll_27.2\Swig\SwigODAExamples\Drawings\CSharp\OdaSDK_First_Net_App\Sources\OdaRenderingPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="Form1.PdfExport.partial.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>

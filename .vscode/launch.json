@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug WinForms (net48)",
+      "type": "clr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}\\bin\\Debug\\net48\\OdaSDK_First_Net_App_Build.exe",
+      "cwd": "${workspaceFolder}\\bin\\Debug\\net48",
+      "args": [],
+      "stopAtEntry": false
+    },
+    {
+      "name": "Attach to WinForms (net48)",
+      "type": "clr",
+      "request": "attach",
+      "processId": "${command:pickProcess}"
+    }
+  ]
+}
