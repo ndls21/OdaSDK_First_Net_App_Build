@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <OdaRoot>E:\lib\ODA-27.2</OdaRoot>
+    <OdaManagedRoot>$(OdaRoot)\managed</OdaManagedRoot>
+    <OdaRuntimeRoot>$(OdaRoot)\runtime\vc17_amd64dll</OdaRuntimeRoot>
+    <SampleRoot>E:\lib\ODA-27.2\sdk\Drawings.NET_vc17_amd64dll_27.2\Swig\SwigODAExamples\Drawings\CSharp\OdaSDK_First_Net_App</SampleRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="OdSwig_TD_RootIntegrated_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_TD_RootIntegrated_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_TD_DbCoreIntegrated_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_TD_DbCoreIntegrated_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdDrawingsExamplesLib_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdDrawingsExamplesLib_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdKernelExamplesLib_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdKernelExamplesLib_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_TD_PdfExport_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_TD_PdfExport_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_OdPrc2PdfModule_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_OdPrc2PdfModule_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_OdPrcModule_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_OdPrcModule_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_PdfPublish_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_PdfPublish_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <!-- Shared service and test files from parent project -->
+    <Compile Include="..\PdfExport3dService.cs" Link="PdfExport3dService.cs" />
+    <Compile Include="..\PdfExport3dTest.cs" Link="PdfExport3dTest.cs" />
+    <Compile Include="..\PdfExport3dTexturedCubeTest.cs" Link="PdfExport3dTexturedCubeTest.cs" />
+    <Compile Include="..\PrcTexturedMesh.cs" Link="PrcTexturedMesh.cs" />
+    <Compile Include="..\PrcMeshPdfExporter.cs" Link="PrcMeshPdfExporter.cs" />
+    <!-- ODA SDK sources -->
+    <Compile Include="$(SampleRoot)\Sources\HostAppServices.cs" Link="HostAppServices.cs" />
+    <Compile Include="C:\Users\mcheng\Downloads\OdActivationInfo.cs" Link="OdActivationInfo.cs" Condition="Exists('C:\Users\mcheng\Downloads\OdActivationInfo.cs')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.dll" />
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.tx" />
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.json" />
+    <OdaRuntimeModules Include="$(OdaRuntimeRoot)\*.manifest" />
+    <OdaRuntimeModules Include="$(OdaRoot)\sdk\Kernel_vc17_amd64dll_*\exe\vc17_amd64dll\*.txv" />
+    <OdaRuntimeModules Include="$(OdaRoot)\sdk\Kernel_vc17_amd64dll_*\exe\vc17_amd64dll\*.txr" />
+  </ItemGroup>
+
+  <Target Name="CopyOdaRuntime" AfterTargets="Build" Condition="'$(OutDir)' != '' and Exists('$(OdaRuntimeRoot)')">
+    <Copy SourceFiles="@(OdaRuntimeModules)"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true"
+          OverwriteReadOnlyFiles="true"
+          Retries="2"
+          RetryDelayMilliseconds="100" />
+  </Target>
+</Project>
