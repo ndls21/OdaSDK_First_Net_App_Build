@@ -34,6 +34,18 @@
       <HintPath>$(OdaManagedRoot)\OdSwig_TD_PdfExport_Mgd.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <Reference Include="OdSwig_OdPrc2PdfModule_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_OdPrc2PdfModule_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_OdPrcModule_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_OdPrcModule_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OdSwig_PdfPublish_Mgd">
+      <HintPath>$(OdaManagedRoot)\OdSwig_PdfPublish_Mgd.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
@@ -49,6 +61,11 @@
     </Compile>
     <Compile Include="$(SampleRoot)\Sources\SystemServices.cs" Link="SystemServices.cs" />
     <Compile Include="Form1.PdfExport.partial.cs" />
+    <Compile Include="PdfExport3dService.cs" />
+    <Compile Include="PdfExport3dTest.cs" />
+    <Compile Include="PdfExport3dTexturedCubeTest.cs" />
+    <Compile Include="PrcTexturedMesh.cs" />
+    <Compile Include="PrcMeshPdfExporter.cs" />
     <Compile Include="$(SampleRoot)\NetFramework\Properties\AssemblyInfo.cs" Link="Properties\AssemblyInfo.cs" />
     <Compile Include="C:\Users\mcheng\Downloads\OdActivationInfo.cs" Link="OdActivationInfo.cs" Condition="Exists('C:\Users\mcheng\Downloads\OdActivationInfo.cs')" />
   </ItemGroup>

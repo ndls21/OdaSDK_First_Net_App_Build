@@ -14,6 +14,7 @@ namespace OdaSdk_First_NET_App
     private bool _pdfExportUiInitialized;
     private Button _openDwgButton;
     private Button _exportPdfButton;
+    private Button _export3dPdfButton;
     private string _currentDwgPath;
     private OdDbDatabase _currentDatabase;
 
@@ -48,6 +49,14 @@ namespace OdaSdk_First_NET_App
       };
       _exportPdfButton.Click += ExportButton_Click;
 
+      _export3dPdfButton = new Button
+      {
+        Text = "Export 3D PDF",
+        AutoSize = true,
+        Enabled = false
+      };
+      _export3dPdfButton.Click += Export3dPdfButton_Click;
+
       var hostPanel = new FlowLayoutPanel
       {
         Dock = DockStyle.Top,
@@ -55,8 +64,10 @@ namespace OdaSdk_First_NET_App
         Padding = new Padding(6),
         WrapContents = false
       };
+
       hostPanel.Controls.Add(_openDwgButton);
       hostPanel.Controls.Add(_exportPdfButton);
+      hostPanel.Controls.Add(_export3dPdfButton);
       Controls.Add(hostPanel);
       hostPanel.BringToFront();
     }
@@ -90,15 +101,27 @@ namespace OdaSdk_First_NET_App
 
     private void ExportButton_Click(object sender, EventArgs e)
     {
+      ExportPdfCore(use3d: false);
+    }
+
+    private void Export3dPdfButton_Click(object sender, EventArgs e)
+    {
+      ExportPdfCore(use3d: true);
+    }
+
+    private void ExportPdfCore(bool use3d)
+    {
+      string title = use3d ? "Export 3D PDF" : "Export PDF";
+
       if (hostAppServices == null)
       {
-        MessageBox.Show("ODA host services are not initialized.", "Export PDF", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show("ODA host services are not initialized.", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return;
       }
 
       if (_currentDatabase == null)
       {
-        MessageBox.Show("Load a DWG first.", "Export PDF", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show("Load a DWG first.", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return;
       }
 
@@ -112,29 +135,82 @@ namespace OdaSdk_First_NET_App
         if (saveFileDialog.ShowDialog() != DialogResult.OK)
           return;
 
+        string finalPath = saveFileDialog.FileName;
+        string tempPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".pdf");
+
         try
         {
           TD_RootIntegrated_Globals.odrxDynamicLinker().loadApp("TD_PdfExport", false);
 
-          var filler = new OdExDwgToPdfExportParamsFiller
+          if (use3d)
           {
-            PdfFilePath = saveFileDialog.FileName,
-            HatchDPI = 150,
-            GeomDPI = 300,
-            ZoomToExtents = true
-          };
-
-          using (var exportParams = filler.Generate(_currentDatabase, hostAppServices))
+            // Use shared service which follows the correct SDK pattern
+            PdfExport3dService.Export(_currentDatabase, hostAppServices, tempPath, asBRep: false);
+          }
+          else
           {
-            var exporter = new OdExPdfExport();
-            exporter.Export(exportParams);
+            TD_RootIntegrated_Globals.odrxDynamicLinker().loadApp("TD_PdfExport", false);
+            var filler = new OdExDwgToPdfExportParamsFiller
+            {
+              PdfFilePath = tempPath,
+              HatchDPI = 150,
+              GeomDPI = 300,
+              ZoomToExtents = true
+            };
+            using (var exportParams = filler.Generate(_currentDatabase, hostAppServices))
+            {
+              var exporter = new OdExPdfExport();
+              exporter.Export(exportParams);
+            }
           }
 
-          MessageBox.Show("PDF export completed.", "Export PDF", MessageBoxButtons.OK, MessageBoxIcon.Information);
+          // Release native file handles before copying
+          GC.Collect();
+          GC.WaitForPendingFinalizers();
+
+          File.Copy(tempPath, finalPath, overwrite: true);
+
+          MessageBox.Show($"{title} completed.", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception exception)
         {
-          MessageBox.Show(exception.Message, "Export PDF Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+          var sb = new System.Text.StringBuilder();
+          var ex = exception;
+          int depth = 0;
+          while (ex != null)
+          {
+            if (depth > 0) sb.AppendLine().AppendLine($"--- Inner Exception (level {depth}) ---");
+            sb.AppendLine($"Type: {ex.GetType().FullName}");
+            sb.AppendLine($"Message: {ex.Message}");
+            sb.AppendLine($"StackTrace:{Environment.NewLine}{ex.StackTrace}");
+            ex = ex.InnerException;
+            depth++;
+          }
+
+          using (var form = new Form
+          {
+            Text = $"{title} Failed",
+            Width = 800,
+            Height = 500,
+            StartPosition = FormStartPosition.CenterParent
+          })
+          {
+            var textBox = new TextBox
+            {
+              Multiline = true,
+              ScrollBars = ScrollBars.Both,
+              Dock = DockStyle.Fill,
+              ReadOnly = true,
+              Font = new System.Drawing.Font("Consolas", 9f),
+              Text = sb.ToString()
+            };
+            form.Controls.Add(textBox);
+            form.ShowDialog(this);
+          }
+        }
+        finally
+        {
+          try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { /* best effort cleanup */ }
         }
       }
     }
@@ -159,13 +235,16 @@ namespace OdaSdk_First_NET_App
           _currentDwgPath = openFileDialog.FileName;
           _currentDatabase = hostAppServices.readFile(_currentDwgPath);
           renderingPanel.SetDatabase(_currentDatabase);
+          renderingPanel.Invalidate();
           _exportPdfButton.Enabled = _currentDatabase != null;
+          _export3dPdfButton.Enabled = _currentDatabase != null;
         }
         catch (Exception exception)
         {
           _currentDwgPath = null;
           _currentDatabase = null;
           _exportPdfButton.Enabled = false;
+          _export3dPdfButton.Enabled = false;
           MessageBox.Show(exception.Message, "Open DWG Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
       }
